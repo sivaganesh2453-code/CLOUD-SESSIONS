@@ -63,3 +63,11 @@ Because this is sample data, the customer names, orders, KPI values, and trends 
 ## Customization
 
 Edit the `categories`, `channels`, `statuses`, and `customerNames` arrays near the top of `app.js` to adjust the synthetic dimensions. The number of generated orders is set in `Array.from({ length: 10000 }, ...)`. Theme and layout colors are defined as CSS custom properties at the top of `styles.css`.
+
+## Customer analytics demo
+
+This repository also includes a separate customer analytics dashboard and a reproducible 10,000-record synthetic customer dataset:
+
+- Open `customers_analytics_dashboard.html` through a local web server (it loads `customers_10000.csv` with `fetch`).
+- Read [the customer analytics guide](docs/customer-analytics.md) for run instructions, data fields, and metric definitions.
+- Recreate the dataset with `powershell -ExecutionPolicy Bypass -File scripts\generate_customers.ps1`.

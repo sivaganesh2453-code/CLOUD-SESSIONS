@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Explore customer segments, lifetime value, acquisition channels, and sign-up trends across 10,000 synthetic customer records." />
+  <title>Customer Analytics | Northstar</title>
+  <link rel="stylesheet" href="customer-dashboard.css" />
+</head>
+<body>
+  <aside class="sidebar">
+    <a class="brand" href="customers_analytics_dashboard.html" aria-label="Northstar home">
+      <span class="brand-mark" aria-hidden="true">N</span><span>northstar</span>
+    </a>
+    <p class="nav-label">WORKSPACE</p>
+    <nav aria-label="Main navigation">
+      <a class="nav-link active" href="#overview"><span aria-hidden="true">◫</span> Overview</a>
+      <a class="nav-link" href="#segments"><span aria-hidden="true">◉</span> Segments</a>
+      <a class="nav-link" href="#customers"><span aria-hidden="true">♙</span> Customers</a>
+    </nav>
+    <div class="sidebar-foot">
+      <div class="avatar">NS</div>
+      <div><strong>Northstar Demo</strong><small>Sample workspace</small></div>
+      <span class="online-dot" aria-label="Demo data loaded"></span>
+    </div>
+  </aside>
+
+  <main id="overview">
+    <header class="topbar">
+      <div>
+        <p class="eyebrow">CUSTOMER INTELLIGENCE <span>/</span> OVERVIEW</p>
+        <h1>Customer analytics</h1>
+        <p class="subtitle">Understand the people behind your growth.</p>
+      </div>
+      <div class="top-actions">
+        <a class="quiet-button" href="customers_10000.csv" download>Full dataset <span aria-hidden="true">↓</span></a>
+        <button class="primary-button" id="exportButton" type="button"><span aria-hidden="true">⇩</span> Export filtered</button>
+      </div>
+    </header>
+
+    <section class="toolbar" aria-label="Customer filters">
+      <label class="search-box"><span aria-hidden="true">⌕</span><input id="searchInput" type="search" placeholder="Search name, email or city" aria-label="Search customers" /></label>
+      <label class="select-wrap"><span>Segment</span><select id="segmentFilter"><option value="All">All segments</option><option>New</option><option>Returning</option><option>VIP</option></select></label>
+      <label class="select-wrap"><span>Country</span><select id="countryFilter"><option value="All">All countries</option></select></label>
+      <button class="reset-button" id="resetFilters" type="button">Reset filters</button>
+    </section>
+
+    <p class="data-note"><span class="live-dot"></span><span id="dataStatus" aria-live="polite">Loading the 10,000-record synthetic dataset…</span></p>
+
+    <section class="kpi-grid" aria-label="Customer key metrics">
+      <article class="kpi-card"><div class="kpi-symbol violet">♙</div><div><span>Total customers</span><strong id="customersKpi">—</strong><small>matching current filters</small></div></article>
+      <article class="kpi-card"><div class="kpi-symbol blue">$</div><div><span>Lifetime value</span><strong id="ltvKpi">—</strong><small>combined customer value</small></div></article>
+      <article class="kpi-card"><div class="kpi-symbol green">↗</div><div><span>Repeat customers</span><strong id="repeatKpi">—</strong><small>customers with 2+ orders</small></div></article>
+      <article class="kpi-card"><div class="kpi-symbol amber">★</div><div><span>Avg. satisfaction</span><strong id="satisfactionKpi">—</strong><small>out of 5.0</small></div></article>
+    </section>
+
+    <section class="chart-grid">
+      <article class="panel signup-panel">
+        <div class="panel-heading"><div><h2>Customer growth</h2><p>New sign-ups by month</p></div><span class="heading-badge">Last 6 months</span></div>
+        <div id="signupChart" class="signup-chart" role="img" aria-label="Monthly customer sign-ups"></div>
+      </article>
+      <article class="panel segment-panel" id="segments">
+        <div class="panel-heading"><div><h2>Customer segments</h2><p>Share of your audience</p></div></div>
+        <div class="segment-content"><div id="segmentDonut" class="donut"><div><strong id="segmentTotal">—</strong><small>customers</small></div></div><div id="segmentLegend" class="legend"></div></div>
+      </article>
+      <article class="panel channel-panel">
+        <div class="panel-heading"><div><h2>Acquisition channels</h2><p>Customer mix by first touch</p></div></div>
+        <div id="channelChart" class="channel-chart"></div>
+      </article>
+      <article class="panel region-panel">
+        <div class="panel-heading"><div><h2>Top markets</h2><p>Customers by country</p></div></div>
+        <div id="countryChart" class="country-chart"></div>
+      </article>
+    </section>
+
+    <section class="panel customer-panel" id="customers">
+      <div class="panel-heading table-heading"><div><h2>Customer directory</h2><p id="tableSummary">Recent customer activity</p></div><span class="table-caption">Latest 10</span></div>
+      <div class="table-scroll">
+        <table>
+          <thead><tr><th>Customer</th><th>Location</th><th>Segment</th><th>Orders</th><th>Lifetime value</th><th>Last purchase</th><th>Rating</th></tr></thead>
+          <tbody id="customerRows"><tr><td colspan="7" class="empty-state">Loading customer records…</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+    <footer>All records are fictional and generated for demonstration. No personal or live customer data is used.</footer>
+  </main>
+  <script src="customer-dashboard.js"></script>
+</body>
+</html>
