@@ -1,115 +1,65 @@
-# Pulse Analytics Dashboard
+# Shoplytics — E-commerce Order Analytics
 
-A responsive analytical dashboard built with HTML, CSS, and vanilla JavaScript. It uses a deterministic set of 10,000 synthetic sales records to demonstrate KPI cards, filters, charts, dark mode, and CSV export.
+Shoplytics is a responsive, browser-based analytics dashboard for exploring e-commerce order activity. It is implemented with vanilla HTML, CSS, and JavaScript and requires no build step, package installation, or external service.
 
-## Features
-
-- 10,000 seeded synthetic records
-- Revenue, active customer, conversion, and average order value KPIs
-- Region, channel, and reporting-period filters
-- Monthly revenue and customer-growth charts
-- Revenue distribution by region
-- Sales contribution by acquisition channel
-- Light and dark themes
-- Filtered CSV report export
-- Responsive desktop, tablet, and mobile layouts
+> **Demo data:** The dashboard uses 10,000 deterministic synthetic orders. It does not connect to a store, database, or live commerce platform.
 
 ## Run locally
 
-Open `index.html` directly in a browser.
-
-Alternatively, serve the project from PowerShell:
+Open `index.html` in a modern browser. For a local HTTP server on Windows, run:
 
 ```powershell
-python -m http.server 4173
+py -m http.server 4173
 ```
 
-Then open `http://localhost:4173`.
+Then visit `http://localhost:4173`. Any static file server can be used instead.
 
-> Python may not be available on every Windows installation. Any static HTTP server can serve this project.
+## Dashboard features
+
+- **Summary KPIs:** net revenue, total orders, average order value, and repeat-purchase rate.
+- **Sales performance:** a chart of revenue and order volume over the selected date range.
+- **Order status:** a breakdown of orders by completion, processing, shipping, cancellation, and refund status.
+- **Top categories:** revenue contribution from Electronics, Apparel, Home & Living, Beauty, and Sports.
+- **Sales channels:** revenue contribution from the online store, marketplace, retail, and social channels.
+- **Recent orders:** a table showing the latest matching orders.
+- **Filters:** date range, channel, order status, and text search.
+- **Export:** download the currently filtered orders as a CSV file.
+- **Display:** responsive layout with a dark-theme toggle.
+
+## Filters and export
+
+The date filter selects synthetic orders from the last 7, 14, or 30 days. Channel and status filters can be combined with the date filter. Search matches order ID, customer name, and category. **Reset filters** restores the default view.
+
+**Export** downloads the matching records to `shoplytics-orders.csv`. The export includes these columns:
+
+```text
+id, customer, category, channel, status, day, total, repeat
+```
+
+## KPI definitions
+
+- **Net revenue:** sum of order totals for `Completed` and `Shipped` orders.
+- **Total orders:** count of all orders matching the selected filters, including cancelled and refunded orders.
+- **Average order value:** net revenue divided by the number of `Completed` and `Shipped` orders. It is zero when there are no such orders.
+- **Repeat purchase:** percentage of matching orders whose synthetic `repeat` marker is true.
+
+The percentage-change labels beside the KPIs are illustrative demo values; they are not calculated from a historical comparison dataset.
+
+## Synthetic order data
+
+The data generator in `app.js` uses a fixed random seed, so a page reload produces the same 10,000 records. Each record has an order ID, one of eight sample customer names, a product category, sales channel, status, age in days, total, and repeat-customer marker. Order age is generated within the last 30 days.
+
+Because this is sample data, the customer names, orders, KPI values, and trends are not real business information. The charts and filters operate entirely in the browser.
 
 ## Project files
 
-| File | Purpose |
+| File | Responsibility |
 |---|---|
-| `index.html` | Dashboard structure and UI controls |
-| `styles.css` | Layout, theme, responsive styles, and chart presentation |
-| `app.js` | Synthetic data generation, filtering, calculations, and rendering |
-
-## Synthetic data
-
-The data generator uses a fixed seed, so each page load produces the same 10,000 records. Each record contains:
-
-- Record ID
-- Region
-- Sales channel
-- Month
-- Revenue
-- Order value
-- Conversion status
-- Customer marker
-
-The available regions are:
-
-- North America
-- Europe
-- Asia Pacific
-- Latin America
-- Middle East & Africa
-
-The available channels are:
-
-- Direct
-- Organic
-- Paid Search
-- Social
-- Referral
-
-## Dashboard behavior
-
-### Filters
-
-- **Region** filters records by geographic market.
-- **Channel** filters records by acquisition source.
-- **Period** shows the last 12, 6, or 3 synthetic months.
-
-All KPI values and chart panels update together after a filter changes.
-
-### Dark mode
-
-Select the sun icon in the header to toggle the dashboard theme.
-
-### CSV export
-
-Select **Export report** to download the currently filtered records as `pulse-analytics-report.csv`.
-
-The exported columns are:
-
-```text
-id,region,channel,month,revenue,orderValue,converted
-```
+| `index.html` | Dashboard layout, controls, and chart/table containers |
+| `styles.css` | Visual theme, chart presentation, and responsive styles |
+| `app.js` | Seeded data generation, filtering, KPI calculations, rendering, and CSV export |
+| `README.md` | Usage and dashboard reference |
 
 ## Customization
 
-Update the constants at the top of `app.js` to change regions or channels:
-
-```javascript
-const regions = ["North America", "Europe", "Asia Pacific"];
-const channels = ["Direct", "Organic", "Paid Search"];
-```
-
-Change the record count in `app.js`:
-
-```javascript
-Array.from({ length: 10000 }, (_, i) => {
-```
-
-Use the CSS variables in `styles.css` to change the dashboard color palette:
-
-```css
-:root {
-  --blue: #5b77f4;
-  --green: #19a974;
-  --purple: #8a67df;
-}
-```
+Edit the `categories`, `channels`, `statuses`, and `customerNames` arrays near the top of `app.js` to adjust the synthetic dimensions. The number of generated orders is set in `Array.from({ length: 10000 }, ...)`. Theme and layout colors are defined as CSS custom properties at the top of `styles.css`.
