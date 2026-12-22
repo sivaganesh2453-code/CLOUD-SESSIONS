@@ -99,6 +99,16 @@ def main() -> None:
         orders.printSchema()
         print("Sample orders:")
         orders.show(10, truncate=False)
+        spark.sparkContext.setJobGroup(
+            "category-revenue", "Aggregate revenue by product category"
+        )
+        try:
+            print("Revenue by product category:")
+            orders.groupBy("category").agg(
+                F.sum("total").alias("revenue_usd")
+            ).orderBy(F.desc("revenue_usd")).show(truncate=False)
+        finally:
+            spark.sparkContext.clearJobGroup()
         print("Orders by status:")
         orders.groupBy("status").count().orderBy(F.desc("count")).show(truncate=False)
         print("Revenue from completed and shipped orders:")

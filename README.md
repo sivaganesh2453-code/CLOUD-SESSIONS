@@ -83,4 +83,4 @@ powershell -ExecutionPolicy Bypass -File scripts\generate_orders.ps1
 python load_orders.py
 ```
 
-The loader uses `local[*]`, eight shuffle partitions, an explicit 17-column schema, and caches `orders.csv` as the `orders` DataFrame and SQL temp view. It verifies all 10,000 rows, prints the schema and sample records, and leaves Spark running so its UI remains available at the URL printed by the script (normally `http://localhost:4040`). Press Ctrl+C in the terminal to stop the session. Use `python load_orders.py --no-keep-alive` for a one-off check.
+The loader uses `local[*]`, eight shuffle partitions, an explicit 17-column schema, and caches `orders.csv` as the `orders` DataFrame and SQL temp view. It verifies all 10,000 rows, prints the schema and sample records, and runs a revenue-by-category aggregation in the `category-revenue` job group for inspection in Spark UI. It then leaves Spark running so the UI remains available at the URL printed by the script (normally `http://localhost:4040`). Press Ctrl+C in the terminal to stop the session. Use `python load_orders.py --no-keep-alive` for a one-off check.
