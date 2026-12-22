@@ -41,6 +41,15 @@ ORDERS_SCHEMA = StructType(
 )
 
 
+def clear_job_group(spark: SparkSession) -> None:
+    for property_name in (
+        "spark.jobGroup.id",
+        "spark.job.description",
+        "spark.job.interruptOnCancel",
+    ):
+        spark.sparkContext.setLocalProperty(property_name, None)
+
+
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(
         description="Load and inspect the 10,000-row synthetic orders.csv with PySpark."
@@ -110,9 +119,18 @@ def main() -> None:
                 F.sum("total").alias("revenue_usd")
             ).orderBy(F.desc("revenue_usd")).show(truncate=False)
         finally:
-            spark.sparkContext.setLocalProperty("spark.jobGroup.id", None)
-            spark.sparkContext.setLocalProperty("spark.job.description", None)
-            spark.sparkContext.setLocalProperty("spark.job.interruptOnCancel", None)
+            clear_job_group(spark)
+        spark.sparkContext.setJobGroup(
+            "customer-revenue", "Aggregate revenue by customer ID"
+        )
+        try:
+            print("Top customers by revenue:")
+            orders.groupBy("customer_id", "customer").agg(
+                F.sum("total").alias("revenue_usd"),
+                F.count("*").alias("order_count"),
+            ).orderBy(F.desc("revenue_usd")).show(20, truncate=False)
+        finally:
+            clear_job_group(spark)
         print("Orders by status:")
         orders.groupBy("status").count().orderBy(F.desc("count")).show(truncate=False)
         print("Revenue from completed and shipped orders:")

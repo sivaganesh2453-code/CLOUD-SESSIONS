@@ -37,7 +37,7 @@ After installing Java 17, Python 3.10+, and `requirements.txt`, run:
 python load_orders.py
 ```
 
-The script loads a typed `orders` DataFrame, parses `order_date` as a date, caches and counts the 10,000 rows, and prints the schema/sample/status and revenue summaries. The category revenue action runs in the `category-revenue` Spark job group, matching the job grouping shown in the Spark UI example. The script then keeps the Spark session alive. Open the Spark UI URL printed by the script (normally [http://localhost:4040](http://localhost:4040)) and press Ctrl+C in the terminal when finished. Use `python load_orders.py --no-keep-alive` to exit after the checks.
+The script loads a typed `orders` DataFrame, parses `order_date` as a date, caches and counts the 10,000 rows, and prints the schema/sample/status and revenue summaries. Revenue aggregations by product category and customer ID run in the `category-revenue` and `customer-revenue` Spark job groups. The customer aggregation displays the 20 highest-revenue customers. The script then keeps the Spark session alive. Open the Spark UI URL printed by the script (normally [http://localhost:4040](http://localhost:4040)) and press Ctrl+C in the terminal when finished. Use `python load_orders.py --no-keep-alive` to exit after the checks.
 
 ## Dataset fields
 
