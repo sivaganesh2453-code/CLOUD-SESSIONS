@@ -2,37 +2,7 @@ const categories = ["Electronics", "Apparel", "Home & Living", "Beauty", "Sports
 const channels = ["Online store", "Marketplace", "Retail", "Social"];
 const statuses = ["Completed", "Processing", "Shipped", "Cancelled", "Refunded"];
 const statusColors = ["#635bdb", "#5d86e6", "#46b296", "#d66b6b", "#de9f43"];
-const customerNames = ["Olivia Martin", "Noah Williams", "Emma Johnson", "Liam Smith", "Ava Brown", "Ethan Davis", "Mia Wilson", "Lucas Moore"];
-
-function seededRandom(seed) {
-  let value = seed >>> 0;
-  return () => {
-    value = (value * 1664525 + 1013904223) >>> 0;
-    return value / 4294967296;
-  };
-}
-
-const random = seededRandom(51873);
-const records = Array.from({ length: 10000 }, (_, i) => {
-  const category = categories[Math.floor(random() * categories.length)];
-  const channel = channels[Math.floor(random() * channels.length)];
-  const roll = random();
-  const status = roll < 0.62 ? "Completed" : roll < 0.78 ? "Shipped" : roll < 0.88 ? "Processing" : roll < 0.95 ? "Cancelled" : "Refunded";
-  const day = Math.floor(random() * 30);
-  const categoryBase = [280, 145, 210, 120, 190][categories.indexOf(category)];
-  const total = Math.round((categoryBase + random() * 340) * (channel === "Marketplace" ? 1.08 : 1));
-  return {
-    id: `ORD-${String(10001 + i).padStart(6, "0")}`,
-    customer: customerNames[Math.floor(random() * customerNames.length)],
-    category,
-    channel,
-    status,
-    day,
-    total,
-    repeat: random() > 0.58
-  };
-});
-
+let records = [];
 const state = { days: 30, channel: "All", status: "All", search: "" };
 
 function filteredRecords() {
@@ -48,12 +18,6 @@ function formatMoney(value) {
   return new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 }).format(value);
 }
 function formatNumber(value) { return new Intl.NumberFormat("en-US").format(Math.round(value)); }
-
-function aggregate(items, key, valueKey) {
-  const result = {};
-  items.forEach(r => { result[r[key]] = (result[r[key]] || 0) + r[valueKey]; });
-  return result;
-}
 
 function renderKPIs(items) {
   const completed = items.filter(r => r.status === "Completed" || r.status === "Shipped");
@@ -115,7 +79,6 @@ function renderSalesChart(items) {
 }
 
 function renderStatus(items) {
-  const totals = aggregate(items, "status", "id" ? "total" : "total");
   const counts = {};
   statuses.forEach(status => { counts[status] = items.filter(r => r.status === status).length; });
   const total = items.length;
@@ -184,6 +147,48 @@ function render() {
   renderTable(items);
 }
 
+function parseCsvRow(line) {
+  const fields = [];
+  let field = "";
+  let quoted = false;
+  for (let index = 0; index < line.length; index++) {
+    const character = line[index];
+    if (character === '"' && quoted && line[index + 1] === '"') {
+      field += '"';
+      index++;
+    } else if (character === '"') {
+      quoted = !quoted;
+    } else if (character === "," && !quoted) {
+      fields.push(field);
+      field = "";
+    } else {
+      field += character;
+    }
+  }
+  fields.push(field);
+  return fields;
+}
+
+async function loadOrders() {
+  const response = await fetch("orders.csv");
+  if (!response.ok) throw new Error(`Could not load orders.csv (${response.status})`);
+  const lines = (await response.text()).trim().split(/\r?\n/);
+  const headers = parseCsvRow(lines.shift());
+  records = lines.map(line => {
+    const values = parseCsvRow(line);
+    const row = Object.fromEntries(headers.map((header, index) => [header, values[index]]));
+    return {
+      ...row,
+      day: Number(row.day),
+      total: Number(row.total),
+      repeat: row.repeat.toLowerCase() === "true"
+    };
+  });
+  if (records.length !== 10000) {
+    throw new Error(`Expected 10,000 orders, loaded ${records.length}`);
+  }
+}
+
 document.getElementById("dateFilter").addEventListener("change", e => { state.days = Number(e.target.value); render(); });
 document.getElementById("channelFilter").addEventListener("change", e => { state.channel = e.target.value; render(); });
 document.getElementById("statusFilter").addEventListener("change", e => { state.status = e.target.value; render(); });
@@ -194,7 +199,11 @@ document.getElementById("resetFilters").addEventListener("click", () => {
   document.getElementById("channelFilter").value = "All";
   document.getElementById("statusFilter").value = "All";
   document.getElementById("searchInput").value = "";
-  render();
+  loadOrders().then(render).catch(error => {
+    console.error(error);
+    document.getElementById("ordersTable").innerHTML =
+      `<tr><td colspan="7">Unable to load order data: ${error.message}</td></tr>`;
+  });
 });
 document.getElementById("themeButton").addEventListener("click", () => document.body.classList.toggle("dark"));
 document.getElementById("exportButton").addEventListener("click", () => {

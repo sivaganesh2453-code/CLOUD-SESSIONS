@@ -3,9 +3,12 @@
 ## What is included
 
 - `customers_10000.csv`: 10,000 deterministic, fictional customer records.
+- `orders.csv`: 10,000 synthetic orders shared by the order dashboard and PySpark.
 - `customers_analytics_dashboard.html`: responsive dashboard entry point.
 - `customer-dashboard.js` and `customer-dashboard.css`: filtering, metrics, charts, table, and export.
 - `scripts/generate_customers.ps1`: PowerShell generator for recreating the CSV.
+- `scripts/generate_orders.ps1`: generator for the shared synthetic order CSV.
+- `load_orders.py`: typed, cached PySpark order loader that keeps the Spark UI alive.
 - `spark_customer_analytics.py`: PySpark summaries for the synthetic customer CSV.
 
 ## Run locally
@@ -13,10 +16,28 @@
 The dashboard fetches its CSV so it must be opened through a local HTTP server rather than directly as a `file://` page. From the repository root, run:
 
 ```powershell
-py -m http.server 4173
+python -m http.server 4173
 ```
 
-Open `http://localhost:4173/customers_analytics_dashboard.html`. The existing order dashboard remains available at `http://localhost:4173/`.
+Open `http://localhost:4173/customers_analytics_dashboard.html`. The order dashboard is at `http://localhost:4173/`.
+
+## Shared synthetic orders and Spark UI
+
+Generate the order CSV from the customer seed file:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\generate_orders.ps1
+```
+
+The resulting `orders.csv` has 10,000 rows and 17 columns. It includes order/customer identifiers, product/category, channel/status, age in days, totals, repeat-customer flag, quantity, payment method, order date, and shipping location. Its fixed seed makes regeneration repeatable. Both the browser dashboard and the Spark loader read this same CSV.
+
+After installing Java 17, Python 3.10+, and `requirements.txt`, run:
+
+```powershell
+python load_orders.py
+```
+
+The script loads a typed `orders` DataFrame, parses `order_date` as a date, caches and counts the 10,000 rows, prints the schema/sample/status and revenue summaries, then keeps the Spark session alive. Open the Spark UI URL printed by the script (normally [http://localhost:4040](http://localhost:4040)) and press Ctrl+C in the terminal when finished. Use `python load_orders.py --no-keep-alive` to exit after the checks.
 
 ## Dataset fields
 
@@ -63,11 +84,11 @@ python spark_customer_analytics.py
 
 The script uses `local[*]` to run with local cores and configures eight shuffle partitions. It reads the CSV with an explicit schema and prints overall customer metrics plus summaries by segment, acquisition channel, and sign-up month. Pass `--csv path\to\customers_10000.csv` to use a different copy. The Spark UI is available at [http://localhost:4040](http://localhost:4040) while the Spark session is running.
 
-In Google Colab, install PySpark, upload `spark_customer_analytics.py` and `customers_10000.csv` to the runtime, and run:
+In Google Colab, install PySpark, upload `load_orders.py` and `orders.csv` to the runtime, then run:
 
 ```text
 !pip install pyspark
-!python spark_customer_analytics.py --csv /content/customers_10000.csv
+!python load_orders.py --csv /content/orders.csv --no-keep-alive
 ```
 
-The script starts and stops its own Spark session; the local Spark UI note applies to a session that remains alive in the notebook.
+The local run keeps the session open by default; `--no-keep-alive` is convenient in Colab.

@@ -6,10 +6,10 @@ Shoplytics is a responsive, browser-based analytics dashboard for exploring e-co
 
 ## Run locally
 
-Open `index.html` in a modern browser. For a local HTTP server on Windows, run:
+The order dashboard loads `orders.csv`, so open it through a local HTTP server rather than directly as a `file://` page. For a local server, run:
 
-```powershell
-py -m http.server 4173
+```text
+python -m http.server 4173
 ```
 
 Then visit `http://localhost:4173`. Any static file server can be used instead.
@@ -47,7 +47,7 @@ The percentage-change labels beside the KPIs are illustrative demo values; they 
 
 ## Synthetic order data
 
-The data generator in `app.js` uses a fixed random seed, so a page reload produces the same 10,000 records. Each record has an order ID, one of eight sample customer names, a product category, sales channel, status, age in days, total, and repeat-customer marker. Order age is generated within the last 30 days.
+The `scripts/generate_orders.ps1` generator uses a fixed random seed and the synthetic customer dataset to create 10,000 orders in `orders.csv`. The dashboard and Spark loader use this same dataset. Order dates span the 30 days through December 22, 2026.
 
 Because this is sample data, the customer names, orders, KPI values, and trends are not real business information. The charts and filters operate entirely in the browser.
 
@@ -57,12 +57,13 @@ Because this is sample data, the customer names, orders, KPI values, and trends 
 |---|---|
 | `index.html` | Dashboard layout, controls, and chart/table containers |
 | `styles.css` | Visual theme, chart presentation, and responsive styles |
-| `app.js` | Seeded data generation, filtering, KPI calculations, rendering, and CSV export |
+| `app.js` | CSV loading, filtering, KPI calculations, rendering, and CSV export |
+| `orders.csv` | 10,000 synthetic orders used by both the dashboard and Spark |
 | `README.md` | Usage and dashboard reference |
 
 ## Customization
 
-Edit the `categories`, `channels`, `statuses`, and `customerNames` arrays near the top of `app.js` to adjust the synthetic dimensions. The number of generated orders is set in `Array.from({ length: 10000 }, ...)`. Theme and layout colors are defined as CSS custom properties at the top of `styles.css`.
+Edit the product, channel, payment, and status values in `scripts\generate_orders.ps1` to adjust the generated data. The row count is set by `$count`. Theme and layout colors are defined as CSS custom properties at the top of `styles.css`.
 
 ## Customer analytics demo
 
@@ -72,3 +73,14 @@ This repository also includes a separate customer analytics dashboard and a repr
 - Read [the customer analytics guide](docs/customer-analytics.md) for run instructions, data fields, and metric definitions.
 - Recreate the dataset with `powershell -ExecutionPolicy Bypass -File scripts\generate_customers.ps1`.
 - Run the PySpark summaries with `python -m pip install -r requirements.txt` followed by `python spark_customer_analytics.py` (Java 17 required).
+
+## Local PySpark order viewer
+
+Install Java 17 and Python 3.10+, then install PySpark with `python -m pip install -r requirements.txt`. Generate the shared order data and launch the long-running Spark session:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\generate_orders.ps1
+python load_orders.py
+```
+
+The loader uses `local[*]`, eight shuffle partitions, an explicit 17-column schema, and caches `orders.csv` as the `orders` DataFrame and SQL temp view. It verifies all 10,000 rows, prints the schema and sample records, and leaves Spark running so its UI remains available at the URL printed by the script (normally `http://localhost:4040`). Press Ctrl+C in the terminal to stop the session. Use `python load_orders.py --no-keep-alive` for a one-off check.
