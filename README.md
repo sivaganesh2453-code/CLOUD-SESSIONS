@@ -71,3 +71,4 @@ This repository also includes a separate customer analytics dashboard and a repr
 - Open `customers_analytics_dashboard.html` through a local web server (it loads `customers_10000.csv` with `fetch`).
 - Read [the customer analytics guide](docs/customer-analytics.md) for run instructions, data fields, and metric definitions.
 - Recreate the dataset with `powershell -ExecutionPolicy Bypass -File scripts\generate_customers.ps1`.
+- Run the PySpark summaries with `python -m pip install -r requirements.txt` followed by `python spark_customer_analytics.py` (Java 17 required).

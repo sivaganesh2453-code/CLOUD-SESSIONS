@@ -6,6 +6,7 @@
 - `customers_analytics_dashboard.html`: responsive dashboard entry point.
 - `customer-dashboard.js` and `customer-dashboard.css`: filtering, metrics, charts, table, and export.
 - `scripts/generate_customers.ps1`: PowerShell generator for recreating the CSV.
+- `spark_customer_analytics.py`: PySpark summaries for the synthetic customer CSV.
 
 ## Run locally
 
@@ -50,3 +51,23 @@ To recreate the data file:
 ```powershell
 powershell -ExecutionPolicy Bypass -File scripts\generate_customers.ps1
 ```
+
+## PySpark analysis
+
+For a local run, install Java 17 and Python 3.10 or later, then install the project dependency:
+
+```powershell
+python -m pip install -r requirements.txt
+python spark_customer_analytics.py
+```
+
+The script uses `local[*]` to run with local cores and configures eight shuffle partitions. It reads the CSV with an explicit schema and prints overall customer metrics plus summaries by segment, acquisition channel, and sign-up month. Pass `--csv path\to\customers_10000.csv` to use a different copy. The Spark UI is available at [http://localhost:4040](http://localhost:4040) while the Spark session is running.
+
+In Google Colab, install PySpark, upload `spark_customer_analytics.py` and `customers_10000.csv` to the runtime, and run:
+
+```text
+!pip install pyspark
+!python spark_customer_analytics.py --csv /content/customers_10000.csv
+```
+
+The script starts and stops its own Spark session; the local Spark UI note applies to a session that remains alive in the notebook.
