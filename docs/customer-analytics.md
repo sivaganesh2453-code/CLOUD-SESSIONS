@@ -92,3 +92,14 @@ In Google Colab, install PySpark, upload `load_orders.py` and `orders.csv` to th
 ```
 
 The local run keeps the session open by default; `--no-keep-alive` is convenient in Colab.
+
+## Multi-file ShopKart Spark exercise
+
+For the related CSV and JSONL example, generate the input files and start its loader:
+
+```powershell
+python generate_shopkart_data.py
+python load_shopkart_data.py
+```
+
+This creates `shopkart_data/orders.csv` (10,000 rows with integer IDs and ISO dates), `order_items.csv`, `customers.csv`, `products.csv`, and `events.jsonl`. The loader uses an explicit `StructType` for orders, `inferSchema=True` for the other CSV tables, reads JSON Lines events, creates the two-row `small` DataFrame, then prints the orders schema and three example rows along with row counts for orders, items, customers, products, and events. Use `--data-dir path\to\shopkart_data` to load another directory or `--no-keep-alive` to exit after the checks.

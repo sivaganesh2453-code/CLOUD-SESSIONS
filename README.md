@@ -84,3 +84,14 @@ python load_orders.py
 ```
 
 The loader uses `local[*]`, eight shuffle partitions, an explicit 17-column schema, and caches `orders.csv` as the `orders` DataFrame and SQL temp view. It verifies all 10,000 rows, prints the schema and sample records, and runs revenue aggregations by category and customer ID in the `category-revenue` and `customer-revenue` job groups for inspection in Spark UI. It then leaves Spark running so the UI remains available at the URL printed by the script (normally `http://localhost:4040`). Press Ctrl+C in the terminal to stop the session. Use `python load_orders.py --no-keep-alive` for a one-off check.
+
+## Multi-file ShopKart PySpark exercise
+
+To generate related CSV and JSONL inputs matching the multi-file Spark exercise, run:
+
+```powershell
+python generate_shopkart_data.py
+python load_shopkart_data.py
+```
+
+The generator creates `shopkart_data/` with 10,000 typed orders, related order items, customers, products, and JSON Lines events. The loader applies an explicit schema to orders, infers the other CSV schemas, reads the events as JSON, creates the small example DataFrame, and prints schemas, sample orders, and row counts. It keeps the Spark UI alive by default; use `python load_shopkart_data.py --no-keep-alive` for a one-off run.
